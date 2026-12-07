@@ -1,0 +1,8 @@
+.git/
+.venv/
+.claude/
+__pycache__/
+*.pyc
+node_modules/
+dist-demo/
+docs/screenshot-*.png

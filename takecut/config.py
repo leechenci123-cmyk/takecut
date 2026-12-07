@@ -7,10 +7,11 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 SAMPLES = ROOT / "samples"
 
-SAMPLE_RATE = 44100            # every project is decoded to this rate
-MAX_UPLOAD = 512 * 1024 * 1024 # bytes
-MAX_SECONDS = 3600             # longest recording we transcribe
-MAX_JSON = 16 * 1024 * 1024    # request bodies other than uploads
+SAMPLE_RATE = 44100                                                       # every project is decoded to this rate
+MAX_UPLOAD = int(os.environ.get("TAKECUT_MAX_UPLOAD_MB") or 512) * 1024 * 1024  # bytes
+MAX_SECONDS = int(os.environ.get("TAKECUT_MAX_SECONDS") or 3600)          # longest recording we transcribe
+MAX_PROJECTS = int(os.environ.get("TAKECUT_MAX_PROJECTS") or 0)           # 0 = unlimited (used in hosted Spaces)
+MAX_JSON = 16 * 1024 * 1024                                               # request bodies other than uploads
 
 
 def default_data_dir() -> Path:

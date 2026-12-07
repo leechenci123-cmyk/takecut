@@ -1,6 +1,6 @@
 # 复听 Takecut
 
-[English](README.md)
+[English](README.md) · [**在线交互演示**](https://leechenci123-cmyk.github.io/takecut/) · [部署完整版到 Hugging Face Spaces](docs/deploy-hf-space.md)
 
 复听是给单人口播创作者用的本地剪辑台，靠逐字稿来剪。把录音拖进来，它会在你自己的电脑上转录，找出重录、口吃、语气词和长停顿，你可以逐条确认，也可以一键清理，最后导出音频和对齐的字幕。录音不会上传到任何地方。
 

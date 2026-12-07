@@ -13,10 +13,7 @@ const sampleCache = new Map();
 
 export function isDemoMode() {
   if (typeof document !== "undefined" && document.querySelector('meta[name="takecut-demo"][content="1"]')) return true;
-  if (typeof location !== "undefined") {
-    const h = location.hostname;
-    if (h && h !== "127.0.0.1" && h !== "localhost" && h !== "[::1]") return true;
-  }
+  if (typeof location !== "undefined" && location.hostname.endsWith(".github.io")) return true;
   return false;
 }
 

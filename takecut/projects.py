@@ -18,7 +18,7 @@ import uuid
 from pathlib import Path
 
 from . import media
-from .config import SAMPLES, SAMPLE_RATE
+from .config import MAX_PROJECTS, SAMPLES, SAMPLE_RATE
 
 ID = re.compile(r"^[0-9a-f]{32}$")
 EMPTY_EDITS = {"version": 4, "cuts": [], "pauses": [], "splits": [], "fixes": {}, "ignored": []}
@@ -96,7 +96,15 @@ class Store:
                 "stats": None}
         write_json(folder / "edits.json", EMPTY_EDITS)
         write_json(folder / "project.json", meta)
+        if MAX_PROJECTS > 0:
+            self._prune(keep=pid)
         return meta
+
+    def _prune(self, keep=None):
+        """Keep disk usage bounded in shared hosted deployments (e.g. Hugging Face Spaces)."""
+        removable = [m for m in self.list() if not m.get("sample") and m.get("id") != keep and m.get("status") not in ("queued", "transcribing")]
+        for old in removable[MAX_PROJECTS:]:
+            shutil.rmtree(self.dir / old["id"], ignore_errors=True)
 
     def delete(self, pid):
         shutil.rmtree(self.folder(pid))

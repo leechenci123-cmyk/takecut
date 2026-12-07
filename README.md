@@ -1,6 +1,6 @@
 # Takecut (复听)
 
-[中文说明](README.zh.md)
+[中文说明](README.zh.md) · [**Try the Interactive Web Demo**](https://leechenci123-cmyk.github.io/takecut/) · [Deploy Full App on Hugging Face Spaces](docs/deploy-hf-space.md)
 
 A local, transcript-driven editor for solo voice-over recordings. Drop in a raw take, and Takecut transcribes it on your own computer, finds the retakes, stutters, filler words and long pauses, and lets you clean them up one by one or in one pass. Then export the audio with subtitles that line up. Your recordings never leave your machine.
 

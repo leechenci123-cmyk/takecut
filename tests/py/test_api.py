@@ -186,6 +186,26 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.json("POST", "/api/samples/xx")[0], 404)
         self.assertEqual(self.request("PUT", "/api/projects/" + "0" * 32 + "/edits", raw=b"{nope")[0], 400)
 
+    def test_public_hosted_mode_allows_hosted_host_and_hf_iframe(self):
+        data = Path(tempfile.mkdtemp(prefix="takecut-public-"))
+        server = make_server(data, 0, public=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/"
+            req = urllib.request.Request(url, method="GET")
+            req.add_header("Host", "demo-takecut.hf.space")
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertIn("https://*.hf.space", resp.headers["Content-Security-Policy"])
+            req_api = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/api/system", method="GET")
+            req_api.add_header("Host", "demo-takecut.hf.space")
+            with urllib.request.urlopen(req_api, timeout=15) as resp:
+                self.assertEqual(resp.status, 200)
+        finally:
+            server.shutdown()
+            server.server_close()
+            shutil.rmtree(data, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

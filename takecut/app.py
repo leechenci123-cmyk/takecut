@@ -24,6 +24,7 @@ MIME = {
 }
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+CSP_PUBLIC = CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self' https://huggingface.co https://*.hf.space")
 LANGUAGES = ("auto", "zh", "en")
 PID = r"([0-9a-f]{32})"
 ROUTES = [
@@ -54,10 +55,11 @@ class BadRequest(Exception):
 
 
 class Context:
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, public=None):
         self.store = Store(data_dir)
         self.jobs = JobQueue()
         self.cuda_failed = os.environ.get("TAKECUT_DEVICE") == "cpu"
+        self.public = (os.environ.get("TAKECUT_PUBLIC") == "1") if public is None else bool(public)
 
     def devices(self):
         return ["cuda", "cpu"] if not self.cuda_failed and transcribe.cuda_usable() else ["cpu"]
@@ -195,8 +197,11 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- plumbing -------------------------------------------------------------------------
     def valid_host(self):
+        host = (self.headers.get("Host") or "").strip()
+        if self.ctx.public:
+            return bool(host) and not any(ch in host for ch in " \t\r\n/@\\")
         port = self.server.server_port
-        return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+        return host in (f"127.0.0.1:{port}", f"localhost:{port}")
 
     def send(self, status, body=b"", mime="application/json; charset=utf-8", headers=None):
         headers = {"Cache-Control": "no-store", **(headers or {})}
@@ -283,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(404, "not-found")
         headers = {"Cache-Control": "no-cache"}
         if target.suffix == ".html":
-            headers["Content-Security-Policy"] = CSP
+            headers["Content-Security-Policy"] = CSP_PUBLIC if self.ctx.public else CSP
         self.send(200, target.read_bytes(), MIME.get(target.suffix.lower(), "application/octet-stream"), headers)
 
     def send_file(self, path, mime, download=None):
@@ -530,8 +535,8 @@ class Handler(BaseHTTPRequestHandler):
         self.json({"texts": [converter.convert(t) for t in texts]})
 
 
-def make_server(data_dir, port=8769):
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+def make_server(data_dir, port=8769, host="127.0.0.1", public=None):
+    server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
-    server.ctx = Context(data_dir)
+    server.ctx = Context(data_dir, public=public)
     return server
