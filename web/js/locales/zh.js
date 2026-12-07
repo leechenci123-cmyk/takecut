@@ -26,6 +26,7 @@ export default {
   "home.model.cpu": "在 CPU 上运行。10 分钟录音用 small 大约需要 2–3 分钟。",
   "home.cleanVoice": "导入时自动音频预处理：过滤背景噪声，保留清晰人声",
   "home.cleanTag": "已人声降噪",
+  "home.demoBanner": "在线交互演示：直接点击下方中文或英文示例，即可在浏览器中体验人声降噪、波形同步字幕、词语定位和 WAV + 字幕导出。在本机运行复听即可用 Whisper 转录你自己的录音。",
   "home.samples": "手边没有录音？",
   "home.sample.zh": "打开中文示例",
   "home.sample.en": "打开英文示例",
@@ -76,6 +77,7 @@ export default {
   "err.mic-denied": "麦克风权限被拒绝，请在浏览器地址栏允许访问麦克风后重试。",
   "err.mic-missing": "未检测到可用的麦克风设备。",
   "err.mic-unsupported": "当前浏览器不支持麦克风录音。",
+  "err.demo-local-only": "当前为纯前端在线演示，请先体验下方内置示例；本机运行复听即可用 Whisper 转录自定义录音。",
   "err.generic": "出错了（{code}）",
 
   "editor.back": "所有项目",
@@ -240,6 +242,7 @@ export default {
   "export.doSubs": "导出逐行字幕",
   "export.done": "已导出 {file}",
   "export.doneBoth": "已导出 {audio} 和 {captions}",
+  "export.demoAudioNote": "在线演示版直接在浏览器内导出剪辑后的 WAV 音频；本机运行支持 MP3/M4A 与 LUFS 响度标准化。",
   "export.again": "下载",
   "export.close": "关闭",
   "export.note": "纯净人声音频与逐行字幕使用同一份剪辑，时间完全对齐。",

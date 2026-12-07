@@ -141,6 +141,7 @@ export function mountHome(root) {
     });
 
     return h("div", { class: "dropzone" },
+      system?.demo && h("div", { class: "banner", style: { margin: 0 } }, icon("sparkle"), h("span", null, t("home.demoBanner"))),
       input,
       target,
       !upload && recorder.el,

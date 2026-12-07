@@ -1,4 +1,6 @@
-// Client for the local API (docs/api.md).
+// Client for the local API (docs/api.md), with automatic static Web Demo fallback for GitHub Pages.
+
+import { demoApi, isDemoMode } from "./demoApi.js";
 
 export class ApiError extends Error {
   constructor(code, status = 0, detail = "") {
@@ -29,7 +31,7 @@ async function request(method, path, { json, body, headers } = {}) {
   return data;
 }
 
-export const api = {
+const localApi = {
   system: () => request("GET", "/api/system"),
   projects: () => request("GET", "/api/projects"),
   project: id => request("GET", `/api/projects/${id}`),
@@ -79,6 +81,8 @@ export const api = {
     });
   },
 };
+
+export const api = isDemoMode() ? demoApi : localApi;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

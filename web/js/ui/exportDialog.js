@@ -7,6 +7,7 @@ import { t, errorText } from "../i18n.js";
 import { api, waitJob } from "../api.js";
 import { modal } from "./overlay.js";
 import { buildCues, toSRT, toVTT, toLRC, toTimedTXT, toTXT } from "../core/subtitles.js";
+import { renderWavBlob } from "../audio/wavExport.js";
 
 const KEY = "takecut.export";
 const DEFAULTS = {
@@ -38,6 +39,8 @@ export function openExport(S, system) {
   const o = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* storage blocked */ } };
   const name = S.project.name;
+  const demo = Boolean(system?.demo);
+  if (demo) o.format = "wav";
   const alreadyClean = Boolean(S.project.preprocessed && S.project.audioMode !== "raw");
 
   return modal(close => {
@@ -60,6 +63,20 @@ export function openExport(S, system) {
       const label = h("span");
       audioStatus.replaceChildren(h("span", { class: "spinner" }), label, h("div", { class: "progress grow" }, bar));
       try {
+        if (demo) {
+          label.textContent = t("stage.rendering");
+          bar.style.width = "60%";
+          const blob = renderWavBlob(S.engine.buffer, S.renderList());
+          const file = `${name}-takecut.wav`;
+          const url = URL.createObjectURL(blob);
+          download(url, file);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          audioStatus.replaceChildren(
+            h("span", { class: "export-result" }, icon("check"), t("export.done", { file })),
+            h("a", { href: url, download: file }, t("export.again")),
+          );
+          return file;
+        }
         const { job } = await api.export(S.id, {
           format: o.format,
           loudness: o.loudness,
@@ -111,15 +128,21 @@ export function openExport(S, system) {
         const text = await buildCaptionText();
         let file = `${name}-takecut.${o.sub}`;
         let url;
-        try {
-          const saved = await api.exportCaptions(S.id, { format: o.sub, content: text });
-          file = saved.file;
-          url = api.exportUrl(S.id, file);
-          download(url, file);
-        } catch {
+        if (demo) {
           url = URL.createObjectURL(new Blob([text], { type: o.sub === "vtt" ? "text/vtt;charset=utf-8" : "text/plain;charset=utf-8" }));
           download(url, file);
           setTimeout(() => URL.revokeObjectURL(url), 30000);
+        } else {
+          try {
+            const saved = await api.exportCaptions(S.id, { format: o.sub, content: text });
+            file = saved.file;
+            url = api.exportUrl(S.id, file);
+            download(url, file);
+          } catch {
+            url = URL.createObjectURL(new Blob([text], { type: o.sub === "vtt" ? "text/vtt;charset=utf-8" : "text/plain;charset=utf-8" }));
+            download(url, file);
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+          }
         }
         subStatus.replaceChildren(
           h("span", { class: "export-result" }, icon("check"), t("export.done", { file })),
@@ -174,12 +197,13 @@ export function openExport(S, system) {
         h("section", { class: "export-section" },
           h("h3", null, icon("note"), t("export.audio")),
           h("div", { class: "export-row" }, h("span", null, t("export.format")),
-            segmented(["wav", "mp3", "m4a"], o.format, v => v.toUpperCase(), v => { o.format = v; save(); })),
-          h("div", { class: "export-row" }, h("span", null, t("export.loudness")), loudness),
+            segmented(demo ? ["wav"] : ["wav", "mp3", "m4a"], o.format, v => v.toUpperCase(), v => { o.format = v; save(); })),
+          !demo && h("div", { class: "export-row" }, h("span", null, t("export.loudness")), loudness),
           alreadyClean
             ? h("div", { class: "export-clean-note" }, icon("check"), t("export.cleanApplied"))
             : h("label", { class: "check" }, cleanVoice, t("export.cleanVoice")),
-          alreadyClean && h("label", { class: "check" }, denoise, t("export.denoise")),
+          !demo && alreadyClean && h("label", { class: "check" }, denoise, t("export.denoise")),
+          demo && h("p", { class: "faint", style: { fontSize: "12.5px" } }, t("export.demoAudioNote")),
           h("div", { class: "export-row" }, audioBtn),
           audioStatus),
         h("section", { class: "export-section" },

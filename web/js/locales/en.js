@@ -26,6 +26,7 @@ export default {
   "home.model.cpu": "Runs on the CPU. With small, 10 minutes of audio takes about 2–3 minutes.",
   "home.cleanVoice": "Preprocess audio: filter background noise and isolate clean human voice",
   "home.cleanTag": "Clean voice",
+  "home.demoBanner": "Interactive Web Demo: click the English or Chinese sample below to try Clean Voice, synced waveform captions, Word Finder, and WAV + caption export in your browser. Run Takecut locally for Whisper transcription on your own recordings.",
   "home.samples": "No recording handy?",
   "home.sample.zh": "Open the Chinese sample",
   "home.sample.en": "Open the English sample",
@@ -76,6 +77,7 @@ export default {
   "err.mic-denied": "Microphone permission was denied. Allow microphone access in your browser and try again.",
   "err.mic-missing": "No microphone was found on this computer.",
   "err.mic-unsupported": "This browser doesn't support microphone recording.",
+  "err.demo-local-only": "Web Demo mode runs without a backend server—try the English or Chinese sample below, or run Takecut locally for Whisper transcription on your own audio.",
   "err.generic": "Something went wrong ({code})",
 
   "editor.back": "All projects",
@@ -239,6 +241,7 @@ export default {
   "export.doSubs": "Export line captions",
   "export.done": "Exported {file}",
   "export.doneBoth": "Exported {audio} and {captions}",
+  "export.demoAudioNote": "Web Demo renders edited WAV audio directly in your browser. Run Takecut locally for MP3/M4A and LUFS loudness normalization.",
   "export.again": "Download",
   "export.close": "Close",
   "export.note": "Clean voice audio and line captions come from the same edit, so every line lines up.",
